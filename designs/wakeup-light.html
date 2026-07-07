@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WakeUp — Light Theme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --surface-2: #F0F1F5;
+    --surface-3: #E8EAF0;
+    --text: #0D0F1A;
+    --text-2: #4A4F66;
+    --text-3: #9298B0;
+    --accent: #6B4EFF;
+    --accent-2: #3B9EFF;
+    --accent-soft: #EDE9FF;
+    --accent-soft-2: #E5F2FF;
+    --success: #00C48C;
+    --success-soft: #E0FBF3;
+    --warning: #FF9500;
+    --warning-soft: #FFF3E0;
+    --danger: #FF3B5C;
+    --danger-soft: #FFE5EB;
+    --stroke: rgba(13,15,26,0.07);
+    --stroke-2: rgba(13,15,26,0.12);
+    --grad: linear-gradient(135deg,#6B4EFF 0%,#3B9EFF 100%);
+    --shadow-sm: 0 1px 3px rgba(13,15,26,.06), 0 1px 2px rgba(13,15,26,.04);
+    --shadow-md: 0 4px 16px rgba(13,15,26,.08), 0 1px 4px rgba(13,15,26,.04);
+    --shadow-lg: 0 12px 40px rgba(13,15,26,.12), 0 4px 12px rgba(13,15,26,.06);
+    --r-sm: 12px; --r-md: 20px; --r-lg: 28px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #ECEEF4;
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  /* Phone frame */
+  .phone-frame {
+    position: relative;
+    width: 430px;
+    height: 900px;
+    background: #E0E2EC;
+    border-radius: 58px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,.7) inset,
+      0 0 0 2px #C8CAD8,
+      0 40px 80px -20px rgba(107,78,255,.18),
+      0 30px 60px rgba(0,0,0,.1);
+    flex-shrink: 0;
+  }
+  .phone-inner {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+  }
+  .notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 30px;
+    background: #E0E2EC;
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+  .statusbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    z-index: 90;
+  }
+  .statusbar-icons { display: flex; gap: 5px; align-items: center; }
+
+  /* Scrollable content area */
+  .panel {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 64px 22px 110px;
+    scrollbar-width: none;
+  }
+  .panel::-webkit-scrollbar { display: none; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background: rgba(247,248,250,.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--stroke);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 10px;
+  }
+  .nav-item {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer;
+    min-width: 56px;
+  }
+  .nav-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-icon.active { background: var(--accent-soft); }
+  .nav-icon svg { width: 22px; height: 22px; }
+  .nav-label { font-size: 11px; font-weight: 600; color: var(--text-3); }
+  .nav-item.active .nav-label { color: var(--accent); font-weight: 700; }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .h1 { font-size: 34px; font-weight: 800; color: var(--text); letter-spacing: -.03em; }
+  .h2 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -.02em; }
+  .h3 { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
+  .body-sm { font-size: 13px; font-weight: 500; color: var(--text-2); line-height: 1.5; }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border-radius: var(--r-md);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Toggle switch */
+  .toggle { width: 52px; height: 32px; border-radius: 20px; padding: 3px; cursor: pointer; transition: background .25s; }
+  .toggle-knob { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform .25s cubic-bezier(.22,1,.36,1); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on .toggle-knob { transform: translateX(20px); }
+  .toggle.off { background: var(--surface-3); }
+
+  /* Button */
+  .btn-primary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 56px; border: none; border-radius: 18px;
+    background: var(--grad); color: #fff;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    font-family: inherit; letter-spacing: -.01em;
+    box-shadow: 0 8px 24px -6px rgba(107,78,255,.45);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-secondary {
+    display: flex; align-items: center; justify-content: center;
+    height: 48px; border: 1.5px solid var(--stroke-2); border-radius: 16px;
+    background: var(--surface); color: var(--text);
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-ghost {
+    background: transparent; border: none;
+    color: var(--accent); font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* Chip */
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    background: var(--surface-2); color: var(--text-2);
+  }
+  .chip.active { background: var(--accent-soft); color: var(--accent); }
+
+  /* Section label */
+  .section-label {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-3); margin: 0 2px 10px;
+  }
+
+  /* Animations */
+  @keyframes fade-up { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  @keyframes pop { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .anim-1 { animation: fade-up .4s .05s both; }
+  .anim-2 { animation: fade-up .4s .12s both; }
+  .anim-3 { animation: fade-up .4s .19s both; }
+  .anim-4 { animation: fade-up .4s .26s both; }
+  .anim-5 { animation: fade-up .4s .33s both; }
+
+  /* Kit layout */
+  .kit { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; }
+  .kit-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .kit-label {
+    font-size: 12px; font-weight: 600; color: #6B7280;
+    font-family: 'Inter', sans-serif; text-align: center;
+    padding: 6px 14px; background: #fff; border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== PANEL 1: ALARMS ===== -->
+<div class="kit-col">
+<div class="phone-frame">
+  <div class="phone-inner">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 16 12" fill="var(--text)" width="15"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="var(--text)" stroke-width="1.4" width="15"><path d="M1 4a9 9 0 0 1 14 0"/><path d="M3.5 6.5a6 6 0 0 1 9 0"/><path d="M6 9a3 3 0 0 1 4 0"/><circle cx="8" cy="11" r="1" fill="var(--text)" stroke="none"/></svg>
+        <svg viewBox="0 0 25 12" fill="none" stroke="var(--text)" stroke-width="1.2" width="24"><rect x=".6" y=".6" width="21" height="10.8" rx="2.4"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="var(--text)" stroke="none"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="var(--text)"/></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- Header -->
+      <div class="anim-1" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
+        <div>
+          <div class="eyebrow">Good morning</div>
+          <h1 class="h1" style="margin-top:4px">Alarms</h1>
+        </div>
+        <button style="width:46px;height:46px;border:1.5px solid var(--stroke-2);border-radius:16px;background:var(--surface);color:var(--text-2);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+      </div>
+
+      <!-- Next alarm hero card -->
+      <div class="anim-2" style="border-radius:var(--r-lg);padding:22px;margin-bottom:24px;background:linear-gradient(135deg,#6B4EFF 0%,#3B9EFF 100%);box-shadow:0 16px 40px -10px rgba(107,78,255,.4)">
+        <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)">
+          <span style="width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)"></span>Next alarm
+        </div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-top:10px">
+          <div style="font-size:56px;font-weight:800;color:#fff;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">06:30</div>
+          <div style="font-size:18px;font-weight:600;color:rgba(255,255,255,.75)">AM</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div style="font-size:14px;color:rgba(255,255,255,.75);font-weight:500">in 8h 49m · Morning run</div>
+          <button style="border:none;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff;height:34px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>Preview
+          </button>
+        </div>
+      </div>
+
+      <!-- Alarm list -->
+      <div class="section-label anim-3">All alarms</div>
+      <div class="anim-3" style="display:flex;flex-direction:column;gap:10px">
+
+        <!-- Alarm row 1 -->
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px">
+          <div style="flex:1;cursor:pointer;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)">6:30</span>
+              <span style="font-size:14px;font-weight:600;color:var(--text-3)">AM</span>
+              <span style="width:26px;height:26px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:14px">🎯</span>
+            </div>
+            <div style="margin-top:4px;font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em">Morning run</div>
+            <div style="margin-top:2px;font-size:12px;color:var(--text-3);font-weight:600">Mon – Sat</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+
+        <!-- Alarm row 2 -->
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px">
+          <div style="flex:1;cursor:pointer;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)">7:15</span>
+              <span style="font-size:14px;font-weight:600;color:var(--text-3)">AM</span>
+              <span style="width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:14px">💪</span>
+            </div>
+            <div style="margin-top:4px;font-size:15px;font-weight:700;color:var(--text)">Work</div>
+            <div style="margin-top:2px;font-size:12px;color:var(--text-3);font-weight:600">Mon – Sat</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+
+        <!-- Alarm row 3 — disabled -->
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px;opacity:.5">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-3)">9:00</span>
+              <span style="font-size:14px;font-weight:600;color:var(--text-3)">AM</span>
+            </div>
+            <div style="margin-top:4px;font-size:15px;font-weight:700;color:var(--text-2)">Weekend</div>
+            <div style="margin-top:2px;font-size:12px;color:var(--text-3);font-weight:600">Sat · Sun</div>
+          </div>
+          <div class="toggle off"><div class="toggle-knob"></div></div>
+        </div>
+
+        <!-- Alarm row 4 -->
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)">10:45</span>
+              <span style="font-size:14px;font-weight:600;color:var(--text-3)">PM</span>
+              <span style="font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--warning);background:var(--warning-soft);padding:3px 8px;border-radius:999px;text-transform:uppercase">Skip</span>
+            </div>
+            <div style="margin-top:4px;font-size:15px;font-weight:700;color:var(--text)">Wind down</div>
+            <div style="margin-top:2px;font-size:12px;color:var(--text-3);font-weight:600">Every day</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <!-- Add button -->
+      <div class="anim-4" style="margin-top:20px">
+        <button class="btn-primary" style="width:100%">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add alarm
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6B4EFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+        </div>
+        <span class="nav-label" style="color:var(--accent)">Alarms</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="nav-label">Sleep</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        </div>
+        <span class="nav-label">Tasks</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </div>
+        <span class="nav-label">Stats</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="nav-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="kit-label">01 · Alarms</div>
+</div>
+
+<!-- ===== PANEL 2: SLEEP ===== -->
+<div class="kit-col">
+<div class="phone-frame">
+  <div class="phone-inner">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 16 12" fill="var(--text)" width="15"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="var(--text)" stroke-width="1.4" width="15"><path d="M1 4a9 9 0 0 1 14 0"/><path d="M3.5 6.5a6 6 0 0 1 9 0"/><path d="M6 9a3 3 0 0 1 4 0"/><circle cx="8" cy="11" r="1" fill="var(--text)" stroke="none"/></svg>
+        <svg viewBox="0 0 25 12" fill="none" stroke="var(--text)" stroke-width="1.2" width="24"><rect x=".6" y=".6" width="21" height="10.8" rx="2.4"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="var(--text)" stroke="none"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="var(--text)"/></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="anim-1" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div class="eyebrow">Last night</div>
+          <h1 class="h1" style="margin-top:4px">Sleep</h1>
+        </div>
+        <div style="padding:6px 12px;background:var(--success-soft);border-radius:999px;font-size:12px;font-weight:700;color:var(--success)">Good</div>
+      </div>
+
+      <!-- Arc gauge -->
+      <div class="anim-2 card" style="padding:24px;margin-bottom:16px;display:flex;flex-direction:column;align-items:center">
+        <svg viewBox="0 0 220 130" width="220" height="130">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6B4EFF"/>
+              <stop offset="100%" stop-color="#3B9EFF"/>
+            </linearGradient>
+          </defs>
+          <!-- Track -->
+          <path d="M20 120 A90 90 0 0 1 200 120" fill="none" stroke="#E8EAF0" stroke-width="16" stroke-linecap="round"/>
+          <!-- Fill ~75% -->
+          <path d="M20 120 A90 90 0 0 1 168 44" fill="none" stroke="url(#arcGrad)" stroke-width="16" stroke-linecap="round"/>
+          <!-- Center text -->
+          <text x="110" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="28" font-weight="800" fill="#0D0F1A">7h 24m</text>
+          <text x="110" y="118" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#9298B0">Sleep duration</text>
+          <!-- Labels -->
+          <text x="18" y="132" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#9298B0">0h</text>
+          <text x="192" y="132" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#9298B0">10h</text>
+        </svg>
+        <div style="display:flex;gap:32px;margin-top:4px">
+          <div style="text-align:center">
+            <div style="font-size:18px;font-weight:800;color:var(--text)">11:08</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-3)">Bedtime</div>
+          </div>
+          <div style="width:1px;background:var(--stroke)"></div>
+          <div style="text-align:center">
+            <div style="font-size:18px;font-weight:800;color:var(--text)">06:32</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-3)">Wake up</div>
+          </div>
+          <div style="width:1px;background:var(--stroke)"></div>
+          <div style="text-align:center">
+            <div style="font-size:18px;font-weight:800;color:var(--text)">76%</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-3)">Quality</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep stages -->
+      <div class="anim-3 card" style="padding:18px;margin-bottom:16px">
+        <div class="section-label">Sleep stages</div>
+        <div style="display:flex;height:40px;border-radius:10px;overflow:hidden;gap:2px;margin-bottom:10px">
+          <div style="flex:1;background:#EDE9FF"></div>
+          <div style="flex:2;background:#6B4EFF;opacity:.35"></div>
+          <div style="flex:3;background:#6B4EFF;opacity:.6"></div>
+          <div style="flex:2;background:#3B9EFF;opacity:.7"></div>
+          <div style="flex:1.5;background:#6B4EFF;opacity:.8"></div>
+          <div style="flex:2;background:#3B9EFF;opacity:.5"></div>
+          <div style="flex:1;background:#EDE9FF"></div>
+        </div>
+        <div style="display:flex;gap:16px">
+          <div style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:var(--accent-soft);display:block"></span><span style="font-size:11px;font-weight:600;color:var(--text-3)">Awake 0h 12m</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#6B4EFF;opacity:.6;display:block"></span><span style="font-size:11px;font-weight:600;color:var(--text-3)">Light 3h 2m</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:var(--accent-2);display:block"></span><span style="font-size:11px;font-weight:600;color:var(--text-3)">Deep 4h 10m</span></div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="anim-4" style="margin-bottom:12px">
+        <button class="btn-primary" style="width:100%">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+          Track my sleep
+        </button>
+      </div>
+
+      <!-- Report row -->
+      <div class="anim-5 card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;border-radius:14px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 14h4M8 17h6"/></svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--text)">My sleep report</div>
+            <div style="font-size:12px;font-weight:500;color:var(--text-3)">Weekly overview</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+        </div>
+        <span class="nav-label">Alarms</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6B4EFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="nav-label" style="color:var(--accent)">Sleep</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        </div>
+        <span class="nav-label">Tasks</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </div>
+        <span class="nav-label">Stats</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="nav-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="kit-label">02 · Sleep</div>
+</div>
+
+<!-- ===== PANEL 3: TASKS ===== -->
+<div class="kit-col">
+<div class="phone-frame">
+  <div class="phone-inner">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 16 12" fill="var(--text)" width="15"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="var(--text)" stroke-width="1.4" width="15"><path d="M1 4a9 9 0 0 1 14 0"/><path d="M3.5 6.5a6 6 0 0 1 9 0"/><path d="M6 9a3 3 0 0 1 4 0"/><circle cx="8" cy="11" r="1" fill="var(--text)" stroke="none"/></svg>
+        <svg viewBox="0 0 25 12" fill="none" stroke="var(--text)" stroke-width="1.2" width="24"><rect x=".6" y=".6" width="21" height="10.8" rx="2.4"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="var(--text)" stroke="none"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="var(--text)"/></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="anim-1" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div class="eyebrow">Monday, Jul 7</div>
+          <h1 class="h1" style="margin-top:4px">Tasks</h1>
+        </div>
+        <button style="width:46px;height:46px;border:1.5px solid var(--stroke-2);border-radius:16px;background:var(--surface);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);cursor:pointer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--text-2)" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <!-- Date strip -->
+      <div class="anim-2" style="display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Mon</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">1</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Tue</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">2</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Wed</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">3</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px;background:var(--accent);box-shadow:0 4px 12px -2px rgba(107,78,255,.4)">
+          <span style="font-size:11px;font-weight:600;color:rgba(255,255,255,.75)">Thu</span>
+          <span style="font-size:15px;font-weight:800;color:#fff">4</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Fri</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">5</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Sat</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">6</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:8px 0;border-radius:14px">
+          <span style="font-size:11px;font-weight:600;color:var(--text-3)">Sun</span>
+          <span style="font-size:15px;font-weight:700;color:var(--text-3)">7</span>
+        </div>
+      </div>
+
+      <!-- Segmented control -->
+      <div class="anim-2" style="display:flex;background:var(--surface-2);border-radius:14px;padding:3px;margin-bottom:20px">
+        <button style="flex:1;height:38px;border:none;border-radius:11px;background:var(--surface);font-size:14px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm)">List</button>
+        <button style="flex:1;height:38px;border:none;border-radius:11px;background:transparent;font-size:14px;font-weight:600;color:var(--text-3);cursor:pointer;font-family:inherit">Week</button>
+      </div>
+
+      <!-- Task rows -->
+      <div class="section-label">Morning</div>
+      <div class="anim-3 card" style="margin-bottom:8px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <div style="width:24px;height:24px;border-radius:8px;background:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--text-3);text-decoration:line-through">Morning run</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-3);margin-top:1px">06:30 AM</div>
+        </div>
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0"></span>
+      </div>
+
+      <div class="anim-3 card" style="margin-bottom:8px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <div style="width:24px;height:24px;border-radius:8px;background:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--text-3);text-decoration:line-through">Drink 500ml water</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-3);margin-top:1px">07:00 AM</div>
+        </div>
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--accent-2);flex-shrink:0"></span>
+      </div>
+
+      <div class="section-label" style="margin-top:16px">Afternoon</div>
+      <div class="anim-4 card" style="margin-bottom:8px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <div style="width:24px;height:24px;border-radius:8px;border:2px solid var(--stroke-2);flex-shrink:0"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--text)">Read 20 pages</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-3);margin-top:1px">02:00 PM</div>
+        </div>
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--warning);flex-shrink:0"></span>
+      </div>
+
+      <div class="anim-5 card" style="margin-bottom:8px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <div style="width:24px;height:24px;border-radius:8px;border:2px solid var(--stroke-2);flex-shrink:0"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--text)">Meditate 10 min</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-3);margin-top:1px">09:00 PM</div>
+        </div>
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0"></span>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+        </div>
+        <span class="nav-label">Alarms</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="nav-label">Sleep</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6B4EFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        </div>
+        <span class="nav-label" style="color:var(--accent)">Tasks</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </div>
+        <span class="nav-label">Stats</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="nav-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="kit-label">03 · Tasks</div>
+</div>
+
+<!-- ===== PANEL 4: STATS ===== -->
+<div class="kit-col">
+<div class="phone-frame">
+  <div class="phone-inner">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 16 12" fill="var(--text)" width="15"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="var(--text)" stroke-width="1.4" width="15"><path d="M1 4a9 9 0 0 1 14 0"/><path d="M3.5 6.5a6 6 0 0 1 9 0"/><path d="M6 9a3 3 0 0 1 4 0"/><circle cx="8" cy="11" r="1" fill="var(--text)" stroke="none"/></svg>
+        <svg viewBox="0 0 25 12" fill="none" stroke="var(--text)" stroke-width="1.2" width="24"><rect x=".6" y=".6" width="21" height="10.8" rx="2.4"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="var(--text)" stroke="none"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="var(--text)"/></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="anim-1" style="margin-bottom:20px">
+        <div class="eyebrow">Overview</div>
+        <h1 class="h1" style="margin-top:4px">Stats</h1>
+      </div>
+
+      <!-- Today stats grid -->
+      <div class="section-label">Today</div>
+      <div class="anim-2" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px">
+        <div class="card" style="padding:14px 12px;display:flex;flex-direction:column;gap:6px">
+          <div style="width:32px;height:32px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.02em">6.9h</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3)">Sleep</div>
+        </div>
+        <div class="card" style="padding:14px 12px;display:flex;flex-direction:column;gap:6px">
+          <div style="width:32px;height:32px;border-radius:10px;background:var(--warning-soft);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 8H4l4 3-1.5 5L12 13l5.5 3L16 11l4-3h-4z"/></svg>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.02em">12</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3)">Streak</div>
+        </div>
+        <div class="card" style="padding:14px 12px;display:flex;flex-direction:column;gap:6px">
+          <div style="width:32px;height:32px;border-radius:10px;background:var(--success-soft);display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.02em">3/5</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3)">Tasks</div>
+        </div>
+      </div>
+
+      <!-- Weekly sleep bar chart -->
+      <div class="anim-3 card" style="padding:18px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="section-label" style="margin:0">Weekly sleep</div>
+          <div style="font-size:12px;font-weight:600;color:var(--accent)">Avg 7.2h</div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:6px;height:80px">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:58px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">M</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:44px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">T</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:64px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">W</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:linear-gradient(180deg,#6B4EFF 0%,#3B9EFF 100%);height:70px;box-shadow:0 4px 12px -2px rgba(107,78,255,.4)"></div>
+            <span style="font-size:10px;font-weight:700;color:var(--accent)">T</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:52px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">F</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:40px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">S</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:100%;border-radius:6px 6px 4px 4px;background:var(--surface-2);height:48px"></div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">S</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mood section -->
+      <div class="section-label">Mood today</div>
+      <div class="anim-4 card" style="padding:16px 18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:14px;font-weight:600;color:var(--text-2)">How are you feeling?</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px">😴</div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">Tired</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px">😐</div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">Okay</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--accent-soft);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px">🙂</div>
+            <span style="font-size:10px;font-weight:700;color:var(--accent)">Good</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px">😄</div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">Great</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px">🤩</div>
+            <span style="font-size:10px;font-weight:600;color:var(--text-3)">Amazing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+        </div>
+        <span class="nav-label">Alarms</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="nav-label">Sleep</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        </div>
+        <span class="nav-label">Tasks</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6B4EFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </div>
+        <span class="nav-label" style="color:var(--accent)">Stats</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="nav-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="kit-label">04 · Stats</div>
+</div>
+
+<!-- ===== PANEL 5: PROFILE ===== -->
+<div class="kit-col">
+<div class="phone-frame">
+  <div class="phone-inner">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 16 12" fill="var(--text)" width="15"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/></svg>
+        <svg viewBox="0 0 16 12" fill="none" stroke="var(--text)" stroke-width="1.4" width="15"><path d="M1 4a9 9 0 0 1 14 0"/><path d="M3.5 6.5a6 6 0 0 1 9 0"/><path d="M6 9a3 3 0 0 1 4 0"/><circle cx="8" cy="11" r="1" fill="var(--text)" stroke="none"/></svg>
+        <svg viewBox="0 0 25 12" fill="none" stroke="var(--text)" stroke-width="1.2" width="24"><rect x=".6" y=".6" width="21" height="10.8" rx="2.4"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="var(--text)" stroke="none"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="var(--text)"/></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- Avatar + name -->
+      <div class="anim-1" style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:28px;padding-top:8px">
+        <div style="width:80px;height:80px;border-radius:28px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;letter-spacing:-.02em;box-shadow:0 12px 32px -8px rgba(107,78,255,.45)">AM</div>
+        <div style="text-align:center">
+          <div style="font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.02em">Alex Morgan</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text-3);margin-top:2px">alex.morgan@email.com</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;padding:7px 16px;background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:999px;border:1px solid rgba(255,149,0,.2)">
+          <span style="font-size:15px">🔥</span>
+          <span style="font-size:13px;font-weight:700;color:#E65100">12-day streak</span>
+        </div>
+      </div>
+
+      <!-- Quick stats row -->
+      <div class="anim-2" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--stroke);border-radius:var(--r-md);overflow:hidden;margin-bottom:24px;box-shadow:var(--shadow-sm)">
+        <div style="background:var(--surface);padding:14px 8px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:var(--text)">47</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);margin-top:2px">Days active</div>
+        </div>
+        <div style="background:var(--surface);padding:14px 8px;text-align:center;border-left:1px solid var(--stroke);border-right:1px solid var(--stroke)">
+          <div style="font-size:20px;font-weight:800;color:var(--text)">7.4h</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);margin-top:2px">Avg sleep</div>
+        </div>
+        <div style="background:var(--surface);padding:14px 8px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:var(--text)">89%</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);margin-top:2px">Task rate</div>
+        </div>
+      </div>
+
+      <!-- Settings rows -->
+      <div class="section-label">Settings</div>
+      <div class="anim-3 card" style="margin-bottom:8px;overflow:hidden">
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--stroke)">
+          <div style="width:36px;height:36px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+          </div>
+          <span style="flex:1;font-size:15px;font-weight:600;color:var(--text)">Wake-up missions</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--stroke)">
+          <div style="width:36px;height:36px;border-radius:12px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <span style="flex:1;font-size:15px;font-weight:600;color:var(--text)">Notifications</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--stroke)">
+          <div style="width:36px;height:36px;border-radius:12px;background:var(--accent-soft-2, #E5F2FF);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <span style="flex:1;font-size:15px;font-weight:600;color:var(--text)">Sleep sounds</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+          <div style="width:36px;height:36px;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </div>
+          <span style="flex:1;font-size:15px;font-weight:600;color:var(--text)">App settings</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Sign out -->
+      <div class="anim-4" style="margin-top:8px">
+        <button class="btn-secondary" style="width:100%;color:var(--danger);border-color:rgba(255,59,92,.2)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign out
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M19 3l3 3"/></svg>
+        </div>
+        <span class="nav-label">Alarms</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 8 7 13.5 12 21c5-7.5 5-13 0-18z"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="nav-label">Sleep</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        </div>
+        <span class="nav-label">Tasks</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </div>
+        <span class="nav-label">Stats</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6B4EFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="nav-label" style="color:var(--accent)">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="kit-label">05 · Profile</div>
+</div>
+
+</body></html>
